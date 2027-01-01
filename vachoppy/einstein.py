@@ -189,7 +189,14 @@ class MSDCalculator:
                 raise ValueError(f"Symbol '{self.symbol}' not found in {self.path_traj}. "
                                  f"Available symbols: {list(full_atom_counts.keys())}")
 
-            if meta.get('symbol') == self.symbol:
+            stored_symbol = meta.get('symbol')
+            if stored_symbol is not None:
+                # Split files retain counts for the whole source system.
+                if stored_symbol != self.symbol:
+                    raise ValueError(
+                        f"Trajectory '{self.path_traj}' stores species '{stored_symbol}', "
+                        f"not requested species '{self.symbol}'."
+                    )
                 self._positions_unwrapped = f['positions'][:].astype(np.float64)
             else:
                 symbols_order = sorted(full_atom_counts.keys())
